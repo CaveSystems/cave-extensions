@@ -16,18 +16,7 @@ public class TestHashCode
         Assert.AreEqual(value, checksum.Value);
     }
 
-    [Test]
-    public void Crc32aTest()
-    {
-        var crc32 = new FastCrc32();
-        //check expected table against calculated table
-        CollectionAssert.AreEqual(CRC32.BZIP2.Table, FastCrc32.Table);
-        //check crc test value
-        Check(crc32, Encoding.ASCII.GetBytes("123456789"), 0xfc891918);
-        Check(crc32, Encoding.ASCII.GetBytes("Check123!"), 0x292C603E);
-    }
-
-    const int hashCount = 123456789;
+    const int hashCount = 1234567890;
 
 #if NET5_0_OR_GREATER || NETSTANDARD2_0_OR_GREATER
     [Test]

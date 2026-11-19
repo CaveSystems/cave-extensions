@@ -32,7 +32,7 @@ public static class StreamExtensions
     /// <returns>The number of bytes copied.</returns>
     /// <exception cref="ArgumentNullException">source or target.</exception>
     [MethodImpl((MethodImplOptions)256)]
-    public static long CopyBlocksTo(this Stream source, Stream target, long length = -1, ProgressCallback? callback = null, object? userItem = null)
+    public static long CopyBlocksTo(this Stream source, Stream target, long length = -1, StreamProgressCallback? callback = null, object? userItem = null)
     {
         if (source == null)
         {
@@ -77,7 +77,7 @@ public static class StreamExtensions
             written += read;
             if (callback != null)
             {
-                var e = new ProgressEventArgs(userItem, written, read, length, true);
+                var e = new StreamProgressEventArgs(userItem, written, read, length, true);
                 callback.Invoke(source, e);
                 if (e.Break)
                 {
@@ -97,7 +97,7 @@ public static class StreamExtensions
     /// <returns>The bytes read.</returns>
     /// <exception cref="EndOfStreamException">Thrown if the stream can seek but ends before the expected end.</exception>
     [MethodImpl((MethodImplOptions)256)]
-    public static byte[] ReadAllBytes(this Stream source, long length = -1, ProgressCallback? callback = null, object? userItem = null)
+    public static byte[] ReadAllBytes(this Stream source, long length = -1, StreamProgressCallback? callback = null, object? userItem = null)
     {
         if (source == null)
         {
@@ -116,7 +116,7 @@ public static class StreamExtensions
             while (done < length)
             {
                 var read = source.Read(buffer, done, (int)length - done);
-                var e = new ProgressEventArgs(userItem, done, read, length, true);
+                var e = new StreamProgressEventArgs(userItem, done, read, length, true);
                 callback?.Invoke(source, e);
                 if ((read == -1) || e.Break)
                 {
@@ -156,7 +156,7 @@ public static class StreamExtensions
     /// <returns>The bytes read.</returns>
     /// <exception cref="ArgumentNullException">source.</exception>
     [MethodImpl((MethodImplOptions)256)]
-    public static byte[] ReadBlock(this Stream source, int count, ProgressCallback? callback, object? userItem = null)
+    public static byte[] ReadBlock(this Stream source, int count, StreamProgressCallback? callback, object? userItem = null)
     {
         if (source == null)
         {
@@ -177,7 +177,7 @@ public static class StreamExtensions
             pos += size;
             if (callback != null)
             {
-                var e = new ProgressEventArgs(userItem, pos, size, count, true);
+                var e = new StreamProgressEventArgs(userItem, pos, size, count, true);
                 callback.Invoke(source, e);
                 if (e.Break)
                 {

@@ -9,7 +9,24 @@ public struct FastCrc32 : IHashingFunction, IChecksum<uint>
 {
     #region Private Fields
 
-    static readonly uint[] bzip2Table = CRC32.BZIP2.Table;
+    static readonly uint[][] slicingTable = BuildSlicingTable();
+
+    static uint[][] BuildSlicingTable()
+    {
+        var tables = new uint[8][];
+        tables[0] = CRC32.BZIP2.Table;
+        for (var t = 1; t < 8; t++)
+        {
+            tables[t] = new uint[256];
+            for (var i = 0; i < 256; i++)
+            {
+                var c = tables[t - 1][i];
+                tables[t][i] = (c << 8) ^ tables[0][c >> 24];
+            }
+        }
+        return tables;
+    }
+
     uint currentCRC = Initializer;
 
     #endregion Private Fields
@@ -38,7 +55,7 @@ public struct FastCrc32 : IHashingFunction, IChecksum<uint>
     #region Public Properties
 
     /// <summary>Gets the lookup table.</summary>
-    public static uint[] Table => (uint[])bzip2Table.Clone();
+    public static uint[] Table => (uint[])CRC32.BZIP2.Table.Clone();
 
     /// <summary>Gets the name of the hash.</summary>
     public string Name => "CRC-32/BZIP2";
@@ -62,25 +79,39 @@ public struct FastCrc32 : IHashingFunction, IChecksum<uint>
     [MethodImpl((MethodImplOptions)0x0100)]
     public unsafe void Feed(byte* data, int length)
     {
+        var t0 = slicingTable[0];
+        var t1 = slicingTable[1];
+        var t2 = slicingTable[2];
+        var t3 = slicingTable[3];
+        var t4 = slicingTable[4];
+        var t5 = slicingTable[5];
+        var t6 = slicingTable[6];
+        var t7 = slicingTable[7];
+
+        var c = currentCRC;
         var end = data + length;
-        while (data + 4 <= end)
+
+        while (data + 8 <= end)
         {
-            var c = currentCRC;
-            c = (c << 8) ^ bzip2Table[((c >> 24) ^ data[0]) & 0xFF];
-            c = (c << 8) ^ bzip2Table[((c >> 24) ^ data[1]) & 0xFF];
-            c = (c << 8) ^ bzip2Table[((c >> 24) ^ data[2]) & 0xFF];
-            c = (c << 8) ^ bzip2Table[((c >> 24) ^ data[3]) & 0xFF];
-            currentCRC = c;
-            data += 4;
+            c =
+                t7[((c >> 24) ^ data[0]) & 0xFF] ^
+                t6[((c >> 16) ^ data[1]) & 0xFF] ^
+                t5[((c >> 8) ^ data[2]) & 0xFF] ^
+                t4[(c ^ data[3]) & 0xFF] ^
+                t3[data[4]] ^
+                t2[data[5]] ^
+                t1[data[6]] ^
+                t0[data[7]];
+            data += 8;
         }
 
         while (data < end)
         {
-            var c = currentCRC;
-            c = (c << 8) ^ bzip2Table[((c >> 24) ^ *data) & 0xFF];
-            currentCRC = c;
+            c = (c << 8) ^ t0[((c >> 24) ^ *data) & 0xFF];
             data++;
         }
+
+        currentCRC = c;
     }
 
     /// <inheritdoc/>
@@ -88,11 +119,11 @@ public struct FastCrc32 : IHashingFunction, IChecksum<uint>
     public void Feed(int value)
     {
         var c = currentCRC;
-        c = (c << 8) ^ bzip2Table[((c >> 24) ^ (value & 0xFF)) & 0xFF];
-        c = (c << 8) ^ bzip2Table[((c >> 24) ^ ((value >> 8) & 0xFF)) & 0xFF];
-        c = (c << 8) ^ bzip2Table[((c >> 24) ^ ((value >> 16) & 0xFF)) & 0xFF];
-        c = (c << 8) ^ bzip2Table[((c >> 24) ^ ((value >> 24) & 0xFF)) & 0xFF];
-        currentCRC = c;
+        currentCRC =
+            slicingTable[3][((c >> 24) ^ value) & 0xFF] ^
+            slicingTable[2][((c >> 16) ^ (value >> 8)) & 0xFF] ^
+            slicingTable[1][((c >> 8) ^ (value >> 16)) & 0xFF] ^
+            slicingTable[0][(c ^ (value >> 24)) & 0xFF];
     }
 
     /// <summary>Returns the same value <see cref="ToHashCode"/> returns.</summary>
@@ -108,23 +139,39 @@ public struct FastCrc32 : IHashingFunction, IChecksum<uint>
     [MethodImpl((MethodImplOptions)0x0100)]
     public void HashCore(byte[] data, int offset, int length)
     {
+        var t0 = slicingTable[0];
+        var t1 = slicingTable[1];
+        var t2 = slicingTable[2];
+        var t3 = slicingTable[3];
+        var t4 = slicingTable[4];
+        var t5 = slicingTable[5];
+        var t6 = slicingTable[6];
+        var t7 = slicingTable[7];
+
+        var c = currentCRC;
         var end = offset + length;
-        while (offset + 4 <= end)
+
+        while (offset + 8 <= end)
         {
-            var c = currentCRC;
-            c = (c << 8) ^ bzip2Table[((c >> 24) ^ data[offset]) & 0xFF];
-            c = (c << 8) ^ bzip2Table[((c >> 24) ^ data[offset + 1]) & 0xFF];
-            c = (c << 8) ^ bzip2Table[((c >> 24) ^ data[offset + 2]) & 0xFF];
-            c = (c << 8) ^ bzip2Table[((c >> 24) ^ data[offset + 3]) & 0xFF];
-            currentCRC = c;
-            offset += 4;
+            c =
+                t7[((c >> 24) ^ data[offset]) & 0xFF] ^
+                t6[((c >> 16) ^ data[offset + 1]) & 0xFF] ^
+                t5[((c >> 8) ^ data[offset + 2]) & 0xFF] ^
+                t4[(c ^ data[offset + 3]) & 0xFF] ^
+                t3[data[offset + 4]] ^
+                t2[data[offset + 5]] ^
+                t1[data[offset + 6]] ^
+                t0[data[offset + 7]];
+            offset += 8;
         }
+
         while (offset < end)
         {
-            var i = ((currentCRC >> 24) ^ data[offset]) & 0xFF;
-            currentCRC = (currentCRC << 8) ^ bzip2Table[i];
+            c = (c << 8) ^ t0[((c >> 24) ^ data[offset]) & 0xFF];
             offset++;
         }
+
+        currentCRC = c;
     }
 
     /// <inheritdoc/>
@@ -140,7 +187,7 @@ public struct FastCrc32 : IHashingFunction, IChecksum<uint>
     public void Update(int value)
     {
         var i = ((currentCRC >> 24) ^ value) & 0xFF;
-        currentCRC = (currentCRC << 8) ^ bzip2Table[i];
+        currentCRC = (currentCRC << 8) ^ CRC32.BZIP2.Table[i];
     }
 
     /// <inheritdoc/>

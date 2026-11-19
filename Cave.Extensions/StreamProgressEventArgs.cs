@@ -3,7 +3,7 @@
 namespace Cave;
 
 /// <summary>Gets information about the current state of a long running progress.</summary>
-public class ProgressEventArgs : EventArgs
+public class StreamProgressEventArgs : EventArgs
 {
     #region Private Fields
 
@@ -13,13 +13,13 @@ public class ProgressEventArgs : EventArgs
 
     #region Public Constructors
 
-    /// <summary>Initializes a new instance of the <see cref="ProgressEventArgs"/> class.</summary>
+    /// <summary>Initializes a new instance of the <see cref="StreamProgressEventArgs"/> class.</summary>
     /// <param name="userItem">The user item.</param>
     /// <param name="position">The position.</param>
     /// <param name="part">The part done between last callback and current.</param>
     /// <param name="count">The overall count.</param>
     /// <param name="canBreak">A value indicating whether breaking the current operation is possible or not.</param>
-    public ProgressEventArgs(object? userItem, long position, int part, long count, bool canBreak)
+    public StreamProgressEventArgs(object? userItem, long position, int part, long count, bool canBreak)
     {
         CanBreak = canBreak;
         UserItem = userItem;

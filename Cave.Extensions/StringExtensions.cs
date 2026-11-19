@@ -1324,7 +1324,7 @@ public static partial class StringExtensions
 
         var parts = value.Split(' ');
         var error = parts.Length != 2;
-        error &= double.TryParse(parts[0], out var size);
+        error |= !double.TryParse(parts[0], out var size);
         if (!error)
         {
             if (parts[1] == "B")
@@ -1338,18 +1338,6 @@ public static partial class StringExtensions
                 {
                     return size * Math.Pow(1000, (int)unit);
                 }
-            }
-
-            foreach (var unit in Enum.GetValues(typeof(IecUnit)))
-            {
-                if (parts[1] == (unit + "it"))
-                {
-                    return size * Math.Pow(1024, (int)unit);
-                }
-            }
-
-            foreach (var unit in Enum.GetValues(typeof(SiUnit)))
-            {
                 if (parts[1] == (unit + "B"))
                 {
                     return size * Math.Pow(1000, (int)unit);
@@ -1358,6 +1346,10 @@ public static partial class StringExtensions
 
             foreach (var unit in Enum.GetValues(typeof(IecUnit)))
             {
+                if (parts[1] == (unit + "it"))
+                {
+                    return size * Math.Pow(1024, (int)unit);
+                }
                 if (parts[1] == unit.ToString())
                 {
                     return size * Math.Pow(1024, (int)unit);
