@@ -1,8 +1,8 @@
-using Cave;
-using NUnit.Framework;
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
+using Cave;
+using NUnit.Framework;
 
 namespace UnixTime.Tests
 {

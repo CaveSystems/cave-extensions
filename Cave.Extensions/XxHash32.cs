@@ -32,8 +32,6 @@
   - xxHash source repository : https://github.com/Cyan4973/xxHash
 */
 
-using System;
-using System.ComponentModel;
 using System.Runtime.CompilerServices;
 
 namespace Cave;
