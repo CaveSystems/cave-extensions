@@ -12,6 +12,9 @@
     <File Path="Implemented CRC algorithms.htm" />
     <File Path="LICENSE" />
   </Folder>
+  <Folder Name="/Solution Items/.github/">
+    <File Path=".github/copilot-instructions.md" />
+  </Folder>
   <Folder Name="/Test/">
     <Project Path="Tests/net_2.0-3.5.csproj" />
     <Project Path="Tests/net_4.x.csproj" />
