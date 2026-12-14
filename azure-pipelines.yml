@@ -107,39 +107,66 @@ steps:
     platform: '$(buildPlatform)'
     configuration: '$(buildConfiguration)'
 
-- task: VSTest@2
+- task: VSTest@3
   displayName: Test net latest
+  condition: succeededOrFailed()
   inputs:
     runSettingsFile: 'Tests.RunSettings'
     runInParallel: false
     platform: '$(buildPlatform)'
     configuration: '$(buildConfiguration)'
     codeCoverageEnabled: true
+    testSelector: testAssemblies
+    searchFolder: '$(System.DefaultWorkingDirectory)'
+    failTaskOnFailedTests: true
+    failTaskOnMissingResultsFile: true
+    failOnMinTestsNotRun: true
+    minimumExpectedTests: 1
+    testRunTitle: 'net latest'
     testAssemblyVer2: |
-      **/bin/$(buildConfiguration)/net?.?/Test.dll
+      **/bin/$(buildConfiguration)/net[0-9].*/Test.dll
+      !**/obj/**
 
-- task: VSTest@2
+- task: VSTest@3
   displayName: Test net2x, net3x
+  condition: succeededOrFailed()
   inputs:
     runSettingsFile: 'Tests.RunSettings'
     runInParallel: false
     platform: '$(buildPlatform)'
     configuration: '$(buildConfiguration)'
     codeCoverageEnabled: true
+    testSelector: testAssemblies
+    searchFolder: '$(System.DefaultWorkingDirectory)'
+    failTaskOnFailedTests: true
+    failTaskOnMissingResultsFile: true
+    failOnMinTestsNotRun: true
+    minimumExpectedTests: 1
+    testRunTitle: 'net2x, net3x'
     testAssemblyVer2: |
       **/bin/$(buildConfiguration)/net20/Test.exe
       **/bin/$(buildConfiguration)/net35/Test.exe
+      !**/obj/**
 
-- task: VSTest@2
+- task: VSTest@3
   displayName: Test net4x
+  condition: succeededOrFailed()
   inputs:
     runSettingsFile: 'Tests.RunSettings'
     runInParallel: false
     platform: '$(buildPlatform)'
     configuration: '$(buildConfiguration)'
     codeCoverageEnabled: true
+    testSelector: testAssemblies
+    searchFolder: '$(System.DefaultWorkingDirectory)'
+    failTaskOnFailedTests: true
+    failTaskOnMissingResultsFile: true
+    failOnMinTestsNotRun: true
+    minimumExpectedTests: 1
+    testRunTitle: 'net4x'
     testAssemblyVer2: |
-      **/bin/$(buildConfiguration)/net4?/Test.exe
+      **/bin/$(buildConfiguration)/net4*/Test.exe
+      !**/obj/**
 
 - task: NuGetCommand@2
   displayName: Push to nuget (release)
