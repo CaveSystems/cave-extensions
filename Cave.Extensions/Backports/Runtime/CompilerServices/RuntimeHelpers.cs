@@ -1,4 +1,5 @@
-﻿#if (NET20_OR_GREATER && !NET5_0_OR_GREATER) || (NETSTANDARD1_0_OR_GREATER && !NETSTANDARD2_1_OR_GREATER) || (NETCOREAPP1_0_OR_GREATER && !NETCOREAPP3_0_OR_GREATER) || (NETSTANDARD1_0_OR_GREATER && !NETSTANDARD2_1_OR_GREATER)
+﻿#if NET20 || NET35 || NET40 || NET45 || NET46 || NET462 || NET47 || NET48 || NETSTANDARD
+
 #pragma warning disable SA1600 // No comments for backports
 #pragma warning disable CS1591 // No comments for backports
 #pragma warning disable IDE0130 // Namespace does not match folder structure
