@@ -777,23 +777,26 @@ public static class IEnumerableExtension
     /// <param name="errorMessage">Error message</param>
     /// <returns>Returns the single item present</returns>
     /// <exception cref="InvalidOperationException">Thrown if the sequence does not contain exactly one element.</exception>
-    public static T SingleOrError<T>(this IEnumerable<T> enumerable, string errorMessage)
+    public static T SingleOrError<T>(this IEnumerable<T> enumerable, string errorMessage) => SingleOrError(enumerable, _ => new InvalidOperationException(errorMessage));
+
+    /// <summary>Returns the single item present or throws an Exception.</summary>
+    /// <typeparam name="T">Item type</typeparam>
+    /// <param name="enumerable">Enumeration</param>
+    /// <param name="exception">Exception to be created. (Input: number of items found != 1)</param>
+    /// <returns>Returns the single item present</returns>
+    public static T SingleOrError<T>(this IEnumerable<T> enumerable, Func<int, Exception> exception)
     {
         var result = enumerable.ToList();
         if (result.Count == 1) return result[0];
-        throw new InvalidOperationException(errorMessage);
+        throw exception.Invoke(result.Count);
     }
 
-    /// <summary>
-    /// Returns the first element for each group defined by the given key selector.
-    /// </summary>
+    /// <summary>Returns the first element for each group defined by the given key selector.</summary>
     /// <typeparam name="TValue">The type of the elements.</typeparam>
     /// <typeparam name="TKey">The type of the grouping key.</typeparam>
     /// <param name="enumerable">The source sequence.</param>
     /// <param name="predicate">A function that extracts the grouping key from each element.</param>
-    /// <returns>
-    /// A sequence containing the first element of each group, in the order of appearance.
-    /// </returns>
+    /// <returns>A sequence containing the first element of each group, in the order of appearance.</returns>
     public static IEnumerable<TValue> TakeFirst<TValue, TKey>(this IEnumerable<TValue> enumerable, Func<TValue, TKey> predicate)
     {
         var seen = new HashSet<TKey>();
@@ -806,16 +809,12 @@ public static class IEnumerableExtension
         }
     }
 
-    /// <summary>
-    /// Returns the last element for each group defined by the given key selector.
-    /// </summary>
+    /// <summary>Returns the last element for each group defined by the given key selector.</summary>
     /// <typeparam name="TValue">The type of the elements.</typeparam>
     /// <typeparam name="TKey">The type of the grouping key.</typeparam>
     /// <param name="enumerable">The source sequence.</param>
     /// <param name="predicate">A function that extracts the grouping key from each element.</param>
-    /// <returns>
-    /// A sequence containing the last element of each group.
-    /// </returns>
+    /// <returns>A sequence containing the last element of each group.</returns>
     public static IEnumerable<TValue> TakeLast<TValue, TKey>(this IEnumerable<TValue> enumerable, Func<TValue, TKey> predicate)
         where TKey : IEquatable<TKey>
     {
@@ -830,20 +829,13 @@ public static class IEnumerableExtension
             yield return item;
     }
 
-    /// <summary>
-    /// Returns one random element for each group defined by the given key selector.
-    /// Groups are created using IEnumerable.ToLookup{TSource, TKey}.
-    /// </summary>
+    /// <summary>Returns one random element for each group defined by the given key selector. Groups are created using IEnumerable.ToLookup{TSource, TKey}.</summary>
     /// <typeparam name="TValue">The type of the elements.</typeparam>
     /// <typeparam name="TKey">The type of the grouping key.</typeparam>
     /// <param name="enumerable">The source sequence.</param>
     /// <param name="predicate">A function that extracts the grouping key from each element.</param>
-    /// <param name="seed">
-    /// Optional random seed. If zero, a non‑deterministic seed is used.
-    /// </param>
-    /// <returns>
-    /// A sequence containing one randomly selected element per group.
-    /// </returns>
+    /// <param name="seed">Optional random seed. If zero, a non‑deterministic seed is used.</param>
+    /// <returns>A sequence containing one randomly selected element per group.</returns>
     public static IEnumerable<TValue> TakeOne<TValue, TKey>(this IEnumerable<TValue> enumerable, Func<TValue, TKey> predicate, int seed = 0)
         where TKey : IEquatable<TKey>
     {
@@ -856,5 +848,6 @@ public static class IEnumerableExtension
             yield return list[index];
         }
     }
+
     #endregion Static
 }
