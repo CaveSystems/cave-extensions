@@ -118,6 +118,7 @@ steps:
     codeCoverageEnabled: true
     testSelector: testAssemblies
     searchFolder: '$(System.DefaultWorkingDirectory)'
+    pathtoCustomTestAdapters: '$(Build.SourcesDirectory)/Tests/bin/$(buildConfiguration)/net8.0'
     failTaskOnFailedTests: true
     failTaskOnMissingResultsFile: true
     failOnMinTestsNotRun: true
@@ -138,6 +139,7 @@ steps:
     codeCoverageEnabled: true
     testSelector: testAssemblies
     searchFolder: '$(System.DefaultWorkingDirectory)'
+    pathtoCustomTestAdapters: '$(Build.SourcesDirectory)/Tests/bin/$(buildConfiguration)/net20'
     failTaskOnFailedTests: true
     failTaskOnMissingResultsFile: true
     failOnMinTestsNotRun: true
@@ -159,6 +161,7 @@ steps:
     codeCoverageEnabled: true
     testSelector: testAssemblies
     searchFolder: '$(System.DefaultWorkingDirectory)'
+    pathtoCustomTestAdapters: '$(Build.SourcesDirectory)/Tests/bin/$(buildConfiguration)/net48'
     failTaskOnFailedTests: true
     failTaskOnMissingResultsFile: true
     failOnMinTestsNotRun: true
