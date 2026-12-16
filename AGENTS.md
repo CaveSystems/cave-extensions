@@ -126,3 +126,28 @@ If multiple implementations are possible:
 - Use `<inheritdoc/>` when inheriting from a documented interface.
 - Xmldoc comments and documentation should be written in English in very short form focused on functionality.
 - Check all xmldoc comments for grammar, spelling and content errors.
+
+## Long Running Commands
+If a build or test command runs for more than 10 minutes:
+- stop the command
+- collect diagnostics
+- identify the cause
+- avoid rerunning the same command repeatedly
+
+## Build Logging
+- All dotnet commands must write a log file.
+- When executing a dotnet command write all stdout and stderr output to `build.log`
+- Continuously append output while the command is running.
+- Examples:
+  ```text
+  dotnet restore > build.log 2>&1
+  dotnet build > build.log 2>&1
+  dotnet test > build.log 2>&1
+  ```
+- If a command appears to hang (logsize does not increase)
+  inspect the current contents of `build.log` before retrying.
+
+# Files
+- Each Class, Record, Interface, Enum, Struct, or Delegate must be in its own file.
+- Multiple classes in a single file are allowed only if they have the same name and
+  are generic overloads of the class.
